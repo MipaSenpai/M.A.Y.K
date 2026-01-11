@@ -1,14 +1,21 @@
 import flet as ft
+
 from components.players_card import PlayerCard
 from themes import get_current_theme
 
 PLAYERS = [
-    {"nickname": "Bebrowskiy", "ping": 42, "online": "2h 14m", "dimension": "Overworld"},
+    {
+        "nickname": "Bebrowskiy",
+        "ping": 42,
+        "online": "2h 14m",
+        "dimension": "Overworld",
+    },
     {"nickname": "Notch", "ping": 89, "online": "5h 32m", "dimension": "Nether"},
     {"nickname": "Mipa", "ping": 120, "online": "4d 2h", "dimension": "End"},
     {"nickname": "Steve", "ping": 70, "online": "1h 12m", "dimension": "Overworld"},
     {"nickname": "Alex", "ping": 55, "online": "3h 22m", "dimension": "Overworld"},
 ]
+
 
 class PlayersScreen(ft.Container):
     def __init__(self):
@@ -19,12 +26,15 @@ class PlayersScreen(ft.Container):
         self.search_query = ""
         self.selected_dimensions = {"Overworld", "Nether", "End"}
 
-        self.counter_text = ft.Text(
-            "", size=14, color=self.theme.get("text_secondary")
-        )
+        self.counter_text = ft.Text("", size=14, color=self.theme.get("text_secondary"))
         header = ft.Column(
             [
-                ft.Text("Players", size=28, weight=ft.FontWeight.W_600, color=self.theme.get("text_primary")),
+                ft.Text(
+                    "Players",
+                    size=28,
+                    weight=ft.FontWeight.W_600,
+                    color=self.theme.get("text_primary"),
+                ),
                 self.counter_text,
             ],
             spacing=4,
@@ -38,7 +48,7 @@ class PlayersScreen(ft.Container):
             on_change=self._on_search_change,
             border_color=self.theme.get("searcher_border"),
             color=self.theme.get("searcher_type_text"),
-            focused_border_color=self.theme.get("accent_pink"),
+            focused_border_color=self.theme.get("text_secondary"),
             hint_style=ft.TextStyle(color=self.theme.get("searcher_hint")),
         )
 
@@ -47,17 +57,17 @@ class PlayersScreen(ft.Container):
             "Overworld": ft.ElevatedButton(
                 "Overworld",
                 style=self._filter_button_style(True),
-                on_click=lambda e: self._toggle_dimension("Overworld")
+                on_click=lambda e: self._toggle_dimension("Overworld"),
             ),
             "Nether": ft.ElevatedButton(
                 "Nether",
                 style=self._filter_button_style(True),
-                on_click=lambda e: self._toggle_dimension("Nether")
+                on_click=lambda e: self._toggle_dimension("Nether"),
             ),
             "End": ft.ElevatedButton(
                 "End",
                 style=self._filter_button_style(True),
-                on_click=lambda e: self._toggle_dimension("End")
+                on_click=lambda e: self._toggle_dimension("End"),
             ),
         }
         filter_row = ft.Row(
@@ -68,9 +78,12 @@ class PlayersScreen(ft.Container):
 
         self.all_cards = [
             PlayerCard(
-                p["nickname"], p["ping"], p["online"], p["dimension"],
+                p["nickname"],
+                p["ping"],
+                p["online"],
+                p["dimension"],
                 on_kick=self._handle_kick,
-                on_ban=self._handle_ban
+                on_ban=self._handle_ban,
             )
             for p in PLAYERS
         ]
@@ -79,9 +92,21 @@ class PlayersScreen(ft.Container):
         self.empty_placeholder = ft.Container(
             content=ft.Column(
                 [
-                    ft.Icon(ft.Icons.SEARCH_OFF, size=48, color=self.theme.get("text_secondary")),
-                    ft.Text("No players found", size=16, color=self.theme.get("text_secondary")),
-                    ft.Text("Try adjusting your search or filters", size=12, color=self.theme.get("text_tertiary")),
+                    ft.Icon(
+                        ft.Icons.SEARCH_OFF,
+                        size=48,
+                        color=self.theme.get("text_secondary"),
+                    ),
+                    ft.Text(
+                        "No players found",
+                        size=16,
+                        color=self.theme.get("text_secondary"),
+                    ),
+                    ft.Text(
+                        "Try adjusting your search or filters",
+                        size=12,
+                        color=self.theme.get("text_muted"),
+                    ),
                 ],
                 alignment=ft.MainAxisAlignment.CENTER,
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -105,9 +130,15 @@ class PlayersScreen(ft.Container):
             controls=[
                 header,
                 self.search_field,
-                ft.Text("Filter by dimension:", size=12, color=self.theme.get("icon_primary")),
+                ft.Text(
+                    "Filter by dimension:",
+                    size=12,
+                    color=self.theme.get("icon_primary"),
+                ),
                 filter_row,
-                ft.Stack(controls=[self.player_list, self.empty_placeholder], expand=True),
+                ft.Stack(
+                    controls=[self.player_list, self.empty_placeholder], expand=True
+                ),
             ],
             expand=True,
             spacing=16,
@@ -116,7 +147,9 @@ class PlayersScreen(ft.Container):
         self._apply_filters()
 
     def _filter_button_style(self, active: bool):
-        bg = self.theme.get("accent_pink") if active else self.theme.get("surface_dim")
+        bg = (
+            self.theme.get("filter_btn_bg") if active else self.theme.get("surface_dim")
+        )
         text_color = self.theme.get("filter_btn_text")
         return ft.ButtonStyle(
             bgcolor=bg,
@@ -143,16 +176,16 @@ class PlayersScreen(ft.Container):
     def _apply_filters(self):
         filtered = []
         for card in self.all_cards:
-            matches_search = not self.search_query or self.search_query in card.nickname.lower()
+            matches_search = (
+                not self.search_query or self.search_query in card.nickname.lower()
+            )
             matches_dimension = card.dimension in self.selected_dimensions
             if matches_search and matches_dimension:
                 filtered.append(card)
 
-
         self.player_list.controls = filtered
         count = len(filtered)
         self.counter_text.value = f"{count} player{'s' if count != 1 else ''} online"
-        
 
         self.empty_placeholder.visible = count == 0
         self.player_list.visible = count > 0

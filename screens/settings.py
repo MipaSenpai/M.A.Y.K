@@ -1,13 +1,14 @@
 import flet as ft
 
-from themes import get_current_theme
+from themes import get_current_theme, LIGHT_THEME, DARK_THEME
 
 
 class SettingsScreen(ft.Container):
     def __init__(self):
         super().__init__(expand=True, padding=24)
         self.theme = get_current_theme() or {}
-
+        
+                
         header = ft.Column(
             [
                 ft.Text(
@@ -43,9 +44,9 @@ class SettingsScreen(ft.Container):
                     ft.ElevatedButton(
                         "Test Connection",
                         style=ft.ButtonStyle(
-                            bgcolor=self.theme.get("accent_pin", "#FFE8EC"),
-                            overlay_color="#FFDDE2",
-                            color="#6D4C41",
+                            bgcolor=self.theme.get("filter_btn_bg", "#FFE8EC"),
+                            overlay_color=self.theme.get("surface_dim"),
+                            color=self.theme.get("filter_btn_text"),
                             shape=ft.RoundedRectangleBorder(radius=12),
                         ),
                         on_click=self._test_connection,
@@ -94,14 +95,42 @@ class SettingsScreen(ft.Container):
                 ],
             ),
             self._create_section(
-                title="UI & Notifications",
-                icon=ft.Icons.PALETTE,
+                title="Appearance",
+                icon=ft.Icons.BRUSH,
                 controls=[
-                    self._dropdown_row(
-                        "Language", ["English", "Русский", "Español"], "English"
+                    ft.Row(
+                        [
+                            ft.Container(
+                                content=ft.Row(
+                                    [
+                                        ft.Icon(ft.Icons.WB_SUNNY_OUTLINED, size=16),
+                                        ft.Text("Light", size=13),
+                                    ],
+                                    spacing=6,
+                                ),
+                                padding=ft.padding.symmetric(horizontal=16, vertical=8),
+                                border_radius=12,
+                                bgcolor=self.theme.get("filter_btn_bg") if get_current_theme() != LIGHT_THEME else self.theme.get("surface_active"),
+                                on_click=lambda _: self._set_theme("light"),
+                                animate=ft.Animation(200, "easeOut"),
+                            ),
+                            ft.Container(
+                                content=ft.Row(
+                                    [
+                                        ft.Icon(ft.Icons.NIGHTLIGHT_OUTLINED, size=16),
+                                        ft.Text("Dark", size=13),
+                                    ],
+                                    spacing=6,
+                                ),
+                                padding=ft.padding.symmetric(horizontal=16, vertical=8),
+                                border_radius=12,
+                                bgcolor=self.theme.get("filter_btn_bg") if get_current_theme() != DARK_THEME else self.theme.get("surface_active"),
+                                on_click=lambda _: self._set_theme("dark"),
+                                animate=ft.Animation(200, "easeOut"),
+                            ),
+                        ],
+                        spacing=8,
                     ),
-                    self._switch_row("Desktop notifications", True),
-                    self._switch_row("Sound alerts", False),
                 ],
             ),
         ]
@@ -166,7 +195,7 @@ class SettingsScreen(ft.Container):
                 border_radius=8,
                 color=self.theme.get("searcher_type_text"),
                 border_color=self.theme.get("searcher_border"),
-                focused_border_color=self.theme.get("accent_pink"),
+                focused_border_color=self.theme.get("text_secondary"),
                 hint_style=ft.TextStyle(color=self.theme.get("searcher_hint")),
                 height=36,
                 expand=True,
@@ -192,19 +221,37 @@ class SettingsScreen(ft.Container):
         )
 
     def _dropdown_row(self, label: str, options: list, initial: str) -> ft.Row:
+        # Стиль для текста в выпадающем списке
+        option_style = ft.TextStyle(
+            size=13,
+            color=self.theme.get("text_primary")
+        )
+    
         dropdown = ft.Dropdown(
             value=initial,
-            options=[ft.dropdown.Option(opt) for opt in options],
+            options=[
+                ft.dropdown.Option(
+                    opt,
+                    style=option_style
+                ) for opt in options
+            ],
             border_radius=8,
             height=36,
             content_padding=8,
             width=200,
             text_style=ft.TextStyle(
-                size=13, color=self.theme.get("text_primary", "#6D4C41")
+                size=13,
+                color=self.theme.get("text_primary")
             ),
-            bgcolor=self.theme.get("search_bg", "#FCF8F9"),
-            border_color=self.theme.get("search_border", "#E8DADA"),
-            fill_color=self.theme.get("search_bg"),
+            bgcolor=self.theme.get("filter_btn_bg"),
+            border_color=self.theme.get("searcher_border"),
+
+            menu_style=ft.MenuStyle(
+                bgcolor=self.theme.get("surface"),
+                elevation=4,
+                padding=ft.padding.all(8),
+                shape=ft.RoundedRectangleBorder(radius=12),
+            ),
         )
         return ft.Row(
             [
@@ -227,9 +274,8 @@ class SettingsScreen(ft.Container):
             max=max_val,
             divisions=max_val - min_val,
             label="{value}",
-            inactive_color=self.theme.get("slider_track", "#E8DADA"),
-            active_color=self.theme.get("slider_active", "#FFE8EC"),
-            thumb_color=self.theme.get("slider_thumb", "#FFDDE2"),
+            active_color=self.theme.get("slider_active"),
+            thumb_color=self.theme.get("slider_thumb"),
             height=24,
         )
         value_text = ft.Text(
@@ -265,7 +311,10 @@ class SettingsScreen(ft.Container):
 
     def _switch_row(self, label: str, initial: bool) -> ft.Row:
         switch = ft.Switch(
-            value=initial, active_color=self.theme.get("accent_pink", "#EC4899")
+            value=initial,
+            active_color=self.theme.get("filter_btn_text"),
+            inactive_thumb_color=self.theme.get("text_secondary"),
+            inactive_track_color=self.theme.get("surface_dim"),
         )
         return ft.Row(
             [
@@ -282,32 +331,72 @@ class SettingsScreen(ft.Container):
         )
 
     def _action_row(self, label: str, on_click) -> ft.Row:
-        button = ft.TextButton(
+        button = ft.ElevatedButton(
             label,
             on_click=on_click,
-            style=ft.ButtonStyle(color=self.theme.get("accent_pink", "#EC4899")),
+            style=ft.ButtonStyle(
+                color=self.theme.get("text_secondary"),
+                bgcolor=self.theme.get("filter_btn_bg"),
+            ),
         )
         return ft.Row([button], alignment=ft.MainAxisAlignment.END)
 
-
     def _on_2fa_click(self, e):
-        self._show_snack("2FA setup is not implemented yet", "info")
-
+        snack = ft.SnackBar(
+            content=ft.Text("2FA setup is not implemented yet", color="white"),
+            bgcolor=self.theme.get("accent_pink", "#EC4899"),
+            duration=2000,
+        )
+        e.page.snack_bar = snack
+        snack.open = True
+        e.page.update()  # ← обновляем ВСЮ страницу
+    
     def _test_connection(self, e):
-        self._show_snack("Testing connection... (mock)", "success")
+        snack = ft.SnackBar(
+            content=ft.Text("Testing connection... (mock)", color="white"),
+            bgcolor=self.theme.get("accent_green", "#4CAF50"),
+            duration=2000,
+        )
+        e.page.snack_bar = snack
+        snack.open = True
+        e.page.update()
 
-    def _show_snack(self, message: str, level: str = "info"):
-        if not self.page:
+    def _show_snack(self, message: str, level: str = "info", page=None):
+        # Получаем page из аргумента или из self (если возможно)
+        target_page = page or (self.page if hasattr(self, 'page') else None)
+        if not target_page:
             return
+    
         color_map = {
             "success": self.theme.get("accent_green", "#4CAF50"),
             "error": self.theme.get("accent_red", "#F44336"),
             "info": self.theme.get("accent_pink", "#EC4899"),
         }
-        self.page.snack_bar = ft.SnackBar(
+        bg_color = color_map.get(level, "#6D4C41")
+    
+        target_page.snack_bar = ft.SnackBar(
             content=ft.Text(message, color="white"),
-            bgcolor=color_map.get(level, "#6D4C41"),
+            bgcolor=bg_color,
             duration=2000,
         )
-        self.page.snack_bar.open = True
-        self.page.update()
+        target_page.snack_bar.open = True
+        target_page.update()
+        
+    def _toggle_theme(self, e):
+        from themes import toggle_theme  # мы создадим эту функцию
+        toggle_theme()
+        # Обновляем всю страницу, чтобы применить новую тему
+        if self.page:
+            self.page.go("/reload")  # или принудительно обновить всё
+        
+    def _set_theme(self, mode: str):
+        from themes import _CURRENT_THEME, LIGHT_THEME, DARK_THEME, toggle_theme
+        target = LIGHT_THEME if mode == "light" else DARK_THEME
+        if _CURRENT_THEME != target:
+            toggle_theme()
+            # Принудительно обновляем ВСЁ
+            if self.page:
+                self.page.bgcolor = get_current_theme()["background"]
+                self.page.update()
+                # Пересоздаём весь экран
+                self.page.go("/settings")

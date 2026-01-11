@@ -1,4 +1,5 @@
 import flet as ft
+
 from components.stat_card import StatCard
 from themes import get_current_theme
 
@@ -28,9 +29,13 @@ class Dashboard(ft.Container):
 
         stats = ft.Row(
             [
-                StatCard("PLAYERS", "12 / 50", ft.Icons.PEOPLE, theme.get("accent_green")),
+                StatCard(
+                    "PLAYERS", "12 / 50", ft.Icons.PEOPLE, theme.get("accent_green")
+                ),
                 StatCard("TPS", "19.98", ft.Icons.SPEED, theme.get("accent_blue")),
-                StatCard("RAM", "4.2 / 8 GB", ft.Icons.MEMORY, theme.get("accent_green")),
+                StatCard(
+                    "RAM", "4.2 / 8 GB", ft.Icons.MEMORY, theme.get("accent_green")
+                ),
                 StatCard("UPTIME", "2d 4h", ft.Icons.TIMER, theme.get("accent_blue")),
             ],
             spacing=16,
@@ -100,11 +105,14 @@ class Dashboard(ft.Container):
         )
 
 
+theme = get_current_theme() or {}
+
+
 def _status_row(label, value, color):
     return ft.Row(
         [
-            ft.Text(label, size=13, color="#6B7280"),
-            ft.Text(value, size=13, color=color or "#374151"),
+            ft.Text(label, size=13, color=theme.get("dashboard_info_text")),
+            ft.Text(value, size=13, color=color),
         ],
         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
     )
@@ -113,8 +121,8 @@ def _status_row(label, value, color):
 def _event(text):
     return ft.Row(
         [
-            ft.Icon(ft.Icons.CIRCLE, size=8, color="#9CA3AF"),
-            ft.Text(text, size=13, color="#374151"),
+            ft.Icon(ft.Icons.CIRCLE, size=8, color=theme.get("dashboard_logs_text")),
+            ft.Text(text, size=13, color=theme.get("dashboard_logs_text")),
         ],
         spacing=8,
     )

@@ -67,9 +67,7 @@ class ConsoleScreen(ft.Container):
             config = self.log_config.get(level, self.log_config["INFO"])
             color = config["color"]
             icon = config["icon"]
-            timestamp = (
-                "00:00:00"  # example time
-            )
+            timestamp = "00:00:00"  # example time
 
             log_entry = ft.Container(
                 content=ft.Row(
@@ -113,9 +111,11 @@ class ConsoleScreen(ft.Container):
             border_radius=12,
             color=self.theme.get("searcher_type_text"),
             border_color=self.theme.get("searcher_border"),
-            focused_border_color=self.theme.get("accent_pink"),
+            focused_border_color=self.theme.get("text_secondary"),
             text_style=ft.TextStyle(
-                font_family="monospace", size=13, color=self.theme.get("searcher_type_text")
+                font_family="monospace",
+                size=13,
+                color=self.theme.get("searcher_type_text"),
             ),
             hint_style=ft.TextStyle(
                 font_family="monospace",
@@ -128,7 +128,7 @@ class ConsoleScreen(ft.Container):
 
         send_button = ft.IconButton(
             icon=ft.Icons.SEND,
-            icon_color=self.theme.get("accent_pink"),
+            icon_color=self.theme.get("text_secondary"),
             tooltip="Send command",
             on_click=lambda e: self._on_command_submit(None),
         )
@@ -222,4 +222,3 @@ class ConsoleScreen(ft.Container):
             self.add_log(
                 "ERROR", f"Unknown command: '{cmd}'. Type 'help' for assistance."
             )
-            
