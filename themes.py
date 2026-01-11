@@ -1,3 +1,5 @@
+from typing import Callable, List
+
 # === Light theme ===
 LIGHT_THEME = {
     # Base
@@ -43,7 +45,6 @@ LIGHT_THEME = {
     "search_bg": "#FCF8F9",
 }
 
-# === Dark Theme ===
 # === Dark theme ===
 DARK_THEME = {
     # Base
@@ -90,15 +91,20 @@ DARK_THEME = {
 }
 
 _CURRENT_THEME = DARK_THEME
-
+_listeners: List[Callable] = []
 
 def get_current_theme():
     return _CURRENT_THEME
 
-
 def toggle_theme():
     global _CURRENT_THEME
-    if _CURRENT_THEME == LIGHT_THEME:
-        _CURRENT_THEME = DARK_THEME
-    else:
-        _CURRENT_THEME = LIGHT_THEME
+    _CURRENT_THEME = DARK_THEME if _CURRENT_THEME == LIGHT_THEME else LIGHT_THEME
+    for listener in _listeners:
+        listener(_CURRENT_THEME)
+
+def add_theme_listener(callback: Callable):
+    _listeners.append(callback)
+
+def remove_theme_listener(callback: Callable):
+    if callback in _listeners:
+        _listeners.remove(callback)

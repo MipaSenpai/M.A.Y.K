@@ -1,3 +1,4 @@
+# main.py
 import flet as ft
 
 from components.sidebar import Sidebar
@@ -6,14 +7,14 @@ from screens.dashboard import Dashboard
 from screens.logs import ConsoleScreen
 from screens.players import PlayersScreen
 from screens.settings import SettingsScreen
-from themes import get_current_theme
+from themes import get_current_theme, toggle_theme
 
-def main(page: ft.Page):
+
+def build_ui(page: ft.Page):
+    """Создаёт всё дерево интерфейса заново с актуальной темой."""
     theme = get_current_theme()
-    
-    page.title = "MAYK"
-    
     page.bgcolor = theme["background"]
+    page.title = "MAYK"
 
     content = ft.Container(expand=True)
 
@@ -31,25 +32,30 @@ def main(page: ft.Page):
     sidebar = Sidebar(on_navigate=navigate)
     topbar = TopBar()
 
-    page.add(
-        ft.Row(
-            [
-                sidebar,
-                ft.Column(
-                    [
-                        topbar,
-                        content,
-                    ],
-                    expand=True,
-                ),
-            ],
-            expand=True,
-        )
+    layout = ft.Row(
+        [
+            sidebar,
+            ft.Column([topbar, content], expand=True),
+        ],
+        expand=True,
     )
 
+    # Очищаем старое содержимое и добавляем новое
+    page.clean()
+    page.add(layout)
     navigate("dashboard")
-    
+
+
+def main(page: ft.Page):
+    # Сохраняем функцию перестройки в page
+    page.rebuild_ui = lambda: build_ui(page)
+
+    # Инициализация
+    build_ui(page)
+
+    # Регистрируем обработчик смены темы из SettingsScreen
+    # (мы сделаем так, чтобы SettingsScreen вызывал page.rebuild_ui)
 
 
 if __name__ == "__main__":
-    ft.run(main)
+    ft.app(target=main)

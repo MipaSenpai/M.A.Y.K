@@ -1,14 +1,13 @@
 import flet as ft
 
-from themes import get_current_theme, LIGHT_THEME, DARK_THEME
+from themes import DARK_THEME, LIGHT_THEME, get_current_theme
 
 
 class SettingsScreen(ft.Container):
     def __init__(self):
         super().__init__(expand=True, padding=24)
         self.theme = get_current_theme() or {}
-        
-                
+
         header = ft.Column(
             [
                 ft.Text(
@@ -103,28 +102,32 @@ class SettingsScreen(ft.Container):
                             ft.Container(
                                 content=ft.Row(
                                     [
-                                        ft.Icon(ft.Icons.WB_SUNNY_OUTLINED, size=16),
-                                        ft.Text("Light", size=13),
+                                        ft.Icon(ft.Icons.WB_SUNNY_OUTLINED, size=16, color=self.theme.get("text_primary")),
+                                        ft.Text("Light", size=13, color=self.theme.get("text_primary")),
                                     ],
                                     spacing=6,
                                 ),
                                 padding=ft.padding.symmetric(horizontal=16, vertical=8),
                                 border_radius=12,
-                                bgcolor=self.theme.get("filter_btn_bg") if get_current_theme() != LIGHT_THEME else self.theme.get("surface_active"),
+                                bgcolor=self.theme.get("surface_active")
+                                if get_current_theme() != LIGHT_THEME
+                                else self.theme.get("filter_btn_bg"),
                                 on_click=lambda _: self._set_theme("light"),
                                 animate=ft.Animation(200, "easeOut"),
                             ),
                             ft.Container(
                                 content=ft.Row(
                                     [
-                                        ft.Icon(ft.Icons.NIGHTLIGHT_OUTLINED, size=16),
-                                        ft.Text("Dark", size=13),
+                                        ft.Icon(ft.Icons.NIGHTLIGHT_OUTLINED, size=16, color=self.theme.get("text_primary")),
+                                        ft.Text("Dark", size=13, color=self.theme.get("text_primary")),
                                     ],
                                     spacing=6,
                                 ),
                                 padding=ft.padding.symmetric(horizontal=16, vertical=8),
                                 border_radius=12,
-                                bgcolor=self.theme.get("filter_btn_bg") if get_current_theme() != DARK_THEME else self.theme.get("surface_active"),
+                                bgcolor=self.theme.get("surface_active")
+                                if get_current_theme() != DARK_THEME
+                                else self.theme.get("filter_btn_bg"),
                                 on_click=lambda _: self._set_theme("dark"),
                                 animate=ft.Animation(200, "easeOut"),
                             ),
@@ -222,30 +225,18 @@ class SettingsScreen(ft.Container):
 
     def _dropdown_row(self, label: str, options: list, initial: str) -> ft.Row:
         # Стиль для текста в выпадающем списке
-        option_style = ft.TextStyle(
-            size=13,
-            color=self.theme.get("text_primary")
-        )
-    
+        option_style = ft.TextStyle(size=13, color=self.theme.get("text_primary"))
+
         dropdown = ft.Dropdown(
             value=initial,
-            options=[
-                ft.dropdown.Option(
-                    opt,
-                    style=option_style
-                ) for opt in options
-            ],
+            options=[ft.dropdown.Option(opt, style=option_style) for opt in options],
             border_radius=8,
             height=36,
             content_padding=8,
             width=200,
-            text_style=ft.TextStyle(
-                size=13,
-                color=self.theme.get("text_primary")
-            ),
+            text_style=ft.TextStyle(size=13, color=self.theme.get("text_primary")),
             bgcolor=self.theme.get("filter_btn_bg"),
             border_color=self.theme.get("searcher_border"),
-
             menu_style=ft.MenuStyle(
                 bgcolor=self.theme.get("surface"),
                 elevation=4,
@@ -349,8 +340,8 @@ class SettingsScreen(ft.Container):
         )
         e.page.snack_bar = snack
         snack.open = True
-        e.page.update()  # ← обновляем ВСЮ страницу
-    
+        e.page.update()
+
     def _test_connection(self, e):
         snack = ft.SnackBar(
             content=ft.Text("Testing connection... (mock)", color="white"),
@@ -362,18 +353,18 @@ class SettingsScreen(ft.Container):
         e.page.update()
 
     def _show_snack(self, message: str, level: str = "info", page=None):
-        # Получаем page из аргумента или из self (если возможно)
-        target_page = page or (self.page if hasattr(self, 'page') else None)
+        # Get the target page from the argument or from self (if possible)
+        target_page = page or (self.page if hasattr(self, "page") else None)
         if not target_page:
             return
-    
+
         color_map = {
             "success": self.theme.get("accent_green", "#4CAF50"),
             "error": self.theme.get("accent_red", "#F44336"),
             "info": self.theme.get("accent_pink", "#EC4899"),
         }
         bg_color = color_map.get(level, "#6D4C41")
-    
+
         target_page.snack_bar = ft.SnackBar(
             content=ft.Text(message, color="white"),
             bgcolor=bg_color,
@@ -381,22 +372,15 @@ class SettingsScreen(ft.Container):
         )
         target_page.snack_bar.open = True
         target_page.update()
-        
-    def _toggle_theme(self, e):
-        from themes import toggle_theme  # мы создадим эту функцию
-        toggle_theme()
-        # Обновляем всю страницу, чтобы применить новую тему
-        if self.page:
-            self.page.go("/reload")  # или принудительно обновить всё
-        
+
     def _set_theme(self, mode: str):
-        from themes import _CURRENT_THEME, LIGHT_THEME, DARK_THEME, toggle_theme
+        from themes import DARK_THEME, LIGHT_THEME, get_current_theme, toggle_theme
+
+        current = get_current_theme()
         target = LIGHT_THEME if mode == "light" else DARK_THEME
-        if _CURRENT_THEME != target:
+
+        if current != target:
             toggle_theme()
-            # Принудительно обновляем ВСЁ
-            if self.page:
-                self.page.bgcolor = get_current_theme()["background"]
-                self.page.update()
-                # Пересоздаём весь экран
-                self.page.go("/settings")
+            # Update the theme-related UI elements
+            if hasattr(self.page, "rebuild_ui"):
+                self.page.rebuild_ui()
